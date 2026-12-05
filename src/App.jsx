@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 
 // Ichki SVG ikonkalar (tashqi kutubxonalarga bog'liq bo'lmasdan ishlashi uchun)
 function IconCake({ className = 'w-5 h-5' }) {
@@ -909,12 +909,15 @@ export default function App() {
     return dict[key] || TRANSLATIONS.UZ[key] || key;
   };
 
-  const getLocalized = (field, fallback = '') => {
-    if (!field) return fallback;
-    if (typeof field === 'string') return field;
-    const code = lang.toLowerCase();
-    return field[code] || field.uz || field.en || field.ru || fallback;
-  };
+  const getLocalized = useCallback(
+    (field, fallback = '') => {
+      if (!field) return fallback;
+      if (typeof field === 'string') return field;
+      const code = lang.toLowerCase();
+      return field[code] || field.uz || field.en || field.ru || fallback;
+    },
+    [lang]
+  );
 
   const getCategoryLabel = (cat) => {
     if (cat === 'uzbek') return t('catUzbek');
@@ -949,7 +952,7 @@ export default function App() {
         };
       })
       .filter(Boolean);
-  }, [cart, products, lang]);
+  }, [cart, products, getLocalized]);
 
   const cartTotal = useMemo(
     () => detailedCart.reduce((acc, item) => acc + item.subtotal, 0),
@@ -965,7 +968,7 @@ export default function App() {
       const textMatch = !q || title.includes(q) || desc.includes(q);
       return catMatch && textMatch;
     });
-  }, [products, category, search, lang]);
+  }, [products, category, search, getLocalized]);
 
   const handleGoogleSignIn = () => {
     const nextUser = {
